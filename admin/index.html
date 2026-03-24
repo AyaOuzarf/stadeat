@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StadEat Admin — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  /* Food palette */
+  --saffron:#F5A623;
+  --saffron-dark:#C47D0E;
+  --saffron-light:#FFD070;
+  --mint:#2D9B6F;
+  --mint-dark:#1E6E4E;
+  --mint-light:#3FC98A;
+  --harissa:#D94F2B;
+  --harissa-dark:#A83618;
+  --harissa-light:#F06A44;
+  --cumin:#8B5E3C;
+  --olive:#6B8C3A;
+
+  /* Dark theme (default) */
+  --bg:#0F0E0A;
+  --bg2:#141210;
+  --bg3:#1C1A14;
+  --bg4:#242018;
+  --border:#35302A;
+  --border2:#45403A;
+  --text:#F5F0E8;
+  --text2:#B0A898;
+  --text3:#706860;
+  --card-bg:#181510;
+  --input-bg:#0E0C09;
+  --sidebar-bg:#141210;
+
+  --font-display:'Playfair Display',serif;
+  --font-body:'DM Sans',sans-serif;
+  --r:12px;--r2:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --sidebar:245px;
+  --transition: all .25s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="light"]{
+  --bg:#FEFBF4;
+  --bg2:#F5F0E3;
+  --bg3:#EDE7D5;
+  --bg4:#E2DBC8;
+  --border:#D5CCBA;
+  --border2:#C0B8A5;
+  --text:#1A1610;
+  --text2:#5A5040;
+  --text3:#8A8070;
+  --card-bg:#FFFFFF;
+  --input-bg:#F0EBE0;
+  --sidebar-bg:#F8F3E8;
+  --shadow:0 4px 24px rgba(0,0,0,.08);
+}
+
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+
+/* THEME TOGGLE */
+.theme-toggle{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:50px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);box-shadow:var(--shadow);transition:var(--transition)}
+.theme-toggle:hover{border-color:var(--saffron);color:var(--saffron)}
+
+/* FOOD TEXTURE */
+.food-bg{position:fixed;inset:0;opacity:.025;pointer-events:none;z-index:0;background-image:
+  radial-gradient(circle at 10% 20%, var(--saffron) 1px, transparent 1px),
+  radial-gradient(circle at 90% 80%, var(--mint) 1px, transparent 1px),
+  radial-gradient(circle at 50% 50%, var(--harissa) 1px, transparent 1px);
+background-size:80px 80px,100px 100px,60px 60px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--sidebar-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:background .3s}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.s-logo-row{display:flex;align-items:center;gap:10px}
+.s-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--saffron),var(--harissa));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(245,166,35,.3)}
+.s-logo-text{font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--text)}
+.s-logo-sub{font-size:9px;color:var(--saffron);letter-spacing:2px;text-transform:uppercase;margin-top:1px;font-weight:600}
+.sidebar-stripe{height:3px;background:linear-gradient(90deg,var(--harissa),var(--saffron),var(--mint),var(--olive))}
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.nav-section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:10px 8px 5px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r2);cursor:pointer;transition:var(--transition);color:var(--text2);font-size:13px;font-weight:500}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(245,166,35,.12);color:var(--saffron);border:1px solid rgba(245,166,35,.2)}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--harissa);color:white;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:700}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
+.restau-selector{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;cursor:pointer;transition:var(--transition)}
+.restau-selector:hover{border-color:var(--saffron)}
+.rs-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.rs-name{font-size:13px;font-weight:600;color:var(--text);margin-top:2px;display:flex;justify-content:space-between;align-items:center}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;transition:background .3s}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.page-heading{font-family:var(--font-display);font-size:26px;font-weight:900;letter-spacing:1px;color:var(--text)}
+.page-heading span{color:var(--saffron)}
+.topbar-date{font-size:12px;color:var(--text3)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(45,155,111,.1);border:1px solid rgba(45,155,111,.2);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--mint-light);font-weight:600}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:livePulse 1.5s infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+.topbar-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:7px 14px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--font-body);transition:var(--transition);font-weight:500}
+.topbar-btn:hover{border-color:var(--border2);color:var(--text)}
+.topbar-btn.primary{background:linear-gradient(135deg,var(--saffron-dark),var(--saffron));border-color:var(--saffron);color:#1A0F00;font-weight:700}
+.content{padding:22px;flex:1}
+
+/* TABS */
+.tab-panels{display:none}
+.tab-panels.active{display:block}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:var(--transition);cursor:default;box-shadow:var(--shadow)}
+.kpi-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.saffron::before{background:linear-gradient(90deg,var(--saffron-dark),var(--saffron))}
+.kpi-card.mint::before{background:linear-gradient(90deg,var(--mint-dark),var(--mint))}
+.kpi-card.cumin::before{background:linear-gradient(90deg,var(--cumin),var(--saffron-dark))}
+.kpi-card.olive::before{background:linear-gradient(90deg,var(--olive),var(--mint))}
+.kpi-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600}
+.kpi-value{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:1px;line-height:1}
+.kpi-value.saffron{color:var(--saffron-light)}
+.kpi-value.mint{color:var(--mint-light)}
+.kpi-value.cumin{color:#C8935A}
+.kpi-value.olive{color:#8FC45A}
+.kpi-delta{font-size:11px;color:var(--text3);margin-top:6px}
+.kpi-delta.up{color:var(--mint-light)}
+.kpi-delta.down{color:var(--harissa-light)}
+.kpi-icon{position:absolute;right:16px;top:16px;font-size:26px;opacity:.12}
+
+/* SECTION CARDS */
+.section-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow)}
+.sc-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sc-title{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text)}
+.sc-title span{color:var(--saffron)}
+.sc-actions{display:flex;gap:8px;align-items:center}
+.sc-btn{background:transparent;border:1px solid var(--border2);border-radius:var(--r2);padding:5px 12px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--font-body);transition:var(--transition);font-weight:500}
+.sc-btn:hover{background:var(--bg3);color:var(--text)}
+.sc-btn.primary{background:linear-gradient(135deg,var(--saffron-dark),var(--saffron));border-color:var(--saffron);color:#1A0F00;font-weight:700}
+
+/* ORDERS TABLE */
+.orders-table{width:100%;border-collapse:collapse}
+.orders-table th{padding:10px 16px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:700;background:var(--bg3);text-align:left;border-bottom:1px solid var(--border)}
+.orders-table td{padding:12px 16px;font-size:13px;border-bottom:1px solid rgba(0,0,0,.04)}
+[data-theme="dark"] .orders-table td{border-bottom:1px solid rgba(255,255,255,.035)}
+.orders-table tr:hover td{background:rgba(245,166,35,.03)}
+.orders-table tr:last-child td{border-bottom:none}
+.order-id{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text)}
+.order-items{color:var(--text2);font-size:12px}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.status-new{background:rgba(45,155,111,.15);color:var(--mint-light);border:1px solid rgba(45,155,111,.2)}
+.status-prep{background:rgba(245,166,35,.15);color:var(--saffron);border:1px solid rgba(245,166,35,.2)}
+.status-route{background:rgba(217,79,43,.15);color:var(--harissa-light);border:1px solid rgba(217,79,43,.2)}
+.status-done{background:rgba(107,140,58,.15);color:#8FC45A;border:1px solid rgba(107,140,58,.2)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.action-btns{display:flex;gap:5px}
+.act-btn{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:var(--transition)}
+.act-btn.accept{background:rgba(45,155,111,.15);color:var(--mint-light)}
+.act-btn.accept:hover{background:var(--mint);color:white}
+.act-btn.reject{background:rgba(217,79,43,.12);color:var(--harissa-light)}
+.act-btn.reject:hover{background:var(--harissa);color:white}
+.act-btn.robot{background:rgba(245,166,35,.12);color:var(--saffron)}
+.act-btn.robot:hover{background:var(--saffron);color:#1A0F00}
+.seat-tag{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--text2)}
+.amount-cell{font-family:var(--font-display);font-size:16px;color:var(--saffron);font-weight:700}
+
+/* ROBOTS */
+.robots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.robot-card-admin{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:var(--transition);box-shadow:var(--shadow)}
+.robot-card-admin:hover{border-color:var(--border2);transform:translateY(-1px)}
+.robot-card-admin.active-robot{border-color:rgba(45,155,111,.3)}
+.rca-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rca-name{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--text)}
+.rca-status{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:700}
+.rca-status.moving{background:rgba(45,155,111,.15);color:var(--mint-light)}
+.rca-status.idle{background:rgba(255,255,255,.07);color:var(--text3)}
+.rca-status.charging{background:rgba(245,166,35,.15);color:var(--saffron)}
+.rca-info{display:flex;flex-direction:column;gap:6px}
+.rca-row{display:flex;justify-content:space-between;font-size:12px}
+.rca-key{color:var(--text3)}
+.rca-val{color:var(--text);font-weight:500}
+.battery-bar{background:var(--bg3);border-radius:3px;height:5px;margin-top:8px;overflow:hidden}
+.battery-fill{height:100%;border-radius:3px;background:var(--mint);transition:width .5s}
+.battery-fill.low{background:var(--harissa)}
+.battery-fill.mid{background:var(--saffron)}
+
+/* MENU ADMIN */
+.menu-admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.menu-admin-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:var(--transition);box-shadow:var(--shadow)}
+.menu-admin-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.mac-img{height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;position:relative;overflow:hidden}
+.mac-img::before{content:'';position:absolute;inset:0;opacity:.2}
+.mac-img-repas::before{background:radial-gradient(circle,var(--saffron),transparent)}
+.mac-img-snack::before{background:radial-gradient(circle,var(--harissa),transparent)}
+.mac-img-boisson::before{background:radial-gradient(circle,var(--mint),transparent)}
+.mac-img-dessert::before{background:radial-gradient(circle,var(--cumin),transparent)}
+.mac-body{padding:12px}
+.mac-name{font-weight:600;font-size:13px;color:var(--text);margin-bottom:3px}
+.mac-price{font-family:var(--font-display);font-size:17px;color:var(--saffron);font-weight:700}
+.mac-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.mac-toggle{width:36px;height:20px;background:var(--mint);border-radius:10px;cursor:pointer;position:relative;transition:var(--transition);flex-shrink:0}
+.mac-toggle.off{background:var(--border2)}
+.mac-toggle::after{content:'';width:16px;height:16px;background:white;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mac-toggle.on::after{left:18px}
+.mac-edit{background:transparent;border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--font-body);transition:var(--transition)}
+.mac-edit:hover{border-color:var(--saffron);color:var(--saffron)}
+
+/* CHARTS */
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:52px}
+.bar-item{flex:1;border-radius:3px 3px 0 0;transition:var(--transition);cursor:pointer;position:relative}
+.bar-item.saffron-bar{background:rgba(245,166,35,.3)}
+.bar-item.saffron-bar:hover{background:var(--saffron)}
+.bar-item.mint-bar{background:rgba(45,155,111,.3)}
+.bar-item.mint-bar:hover{background:var(--mint)}
+.chart-labels{display:flex;gap:3px;margin-top:4px}
+.chart-label{flex:1;text-align:center;font-size:9px;color:var(--text3)}
+
+/* NOTIFICATIONS */
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif-item{display:flex;gap:12px;padding:12px 14px;background:var(--bg3);border-radius:var(--r2);border-left:3px solid var(--border)}
+.notif-item.new-order{border-left-color:var(--mint)}
+.notif-item.robot-alert{border-left-color:var(--saffron)}
+.notif-item.urgent{border-left-color:var(--harissa)}
+.notif-icon{font-size:18px;flex-shrink:0}
+.notif-body h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.notif-body p{font-size:11px;color:var(--text3)}
+.notif-time{font-size:10px;color:var(--text3);margin-left:auto;white-space:nowrap}
+
+/* SPICE DIVIDER */
+.spice-divider{display:flex;align-items:center;gap:8px;margin:8px 0}
+.spice-dot{width:6px;height:6px;border-radius:50%}
+.spice-line{flex:1;height:1px;background:var(--border)}
+
+/* SELECT */
+select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:5px 10px;font-size:11px;color:var(--text2);font-family:var(--font-body);cursor:pointer;transition:var(--transition)}
+select:focus{outline:none;border-color:var(--saffron)}
+
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.robots-grid{grid-template-columns:repeat(2,1fr)}.menu-admin-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="food-bg"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-logo-row">
+      <div class="s-logo-icon">🍽</div>
+      <div><div class="s-logo-text">StadEat</div><div class="s-logo-sub">Admin Panel</div></div>
+    </div>
+  </div>
+  <div class="sidebar-stripe"></div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" onclick="showTab('dashboard',this)"><span class="nav-icon">📊</span> Dashboard<span class="nav-badge" id="nb-orders">4</span></div>
+    <div class="nav-item" onclick="showTab('orders',this)"><span class="nav-icon">📋</span> Commandes<span class="nav-badge" id="nb-new">2</span></div>
+    <div class="nav-item" onclick="showTab('robots',this)"><span class="nav-icon">🤖</span> Robots</div>
+    <div class="nav-item" onclick="showTab('menu',this)"><span class="nav-icon">🫕</span> Menu</div>
+    <div class="nav-section-label">Analyse</div>
+    <div class="nav-item" onclick="showTab('stats',this)"><span class="nav-icon">📈</span> Statistiques</div>
+    <div class="nav-item" onclick="showTab('notifs',this)"><span class="nav-icon">🔔</span> Notifications<span class="nav-badge">3</span></div>
+    <div class="nav-section-label">Gestion</div>
+    <div class="nav-item" onclick="alert('Paramètres en développement')"><span class="nav-icon">⚙️</span> Paramètres</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="restau-selector" onclick="alert('Changer de restaurant')">
+      <div class="rs-label">Restaurant actif</div>
+      <div class="rs-name">Dar Tajine <span>▼</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="page-heading" id="page-heading">Dash<span>board</span></div>
+      <div class="topbar-date" id="topbar-date"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div>Live · Maroc 2030</div>
+      <button class="topbar-btn" onclick="alert('Rapport exporté!')">⬇ Export</button>
+      <button class="topbar-btn" onclick="alert('Notification envoyée!')">📢 Annonce</button>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Nuit</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="tab-panels active" id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card saffron"><div class="kpi-icon">🛒</div><div class="kpi-label">Commandes aujourd'hui</div><div class="kpi-value saffron" id="kpi-orders">47</div><div class="kpi-delta up">↑ +12 depuis hier</div></div>
+        <div class="kpi-card mint"><div class="kpi-icon">💰</div><div class="kpi-label">Revenus (MAD)</div><div class="kpi-value mint" id="kpi-rev">3 240</div><div class="kpi-delta up">↑ +18% vs hier</div></div>
+        <div class="kpi-card cumin"><div class="kpi-icon">⏱</div><div class="kpi-label">Temps moyen livraison</div><div class="kpi-value cumin">11 min</div><div class="kpi-delta down">↓ -2 min objectif</div></div>
+        <div class="kpi-card olive"><div class="kpi-icon">🤖</div><div class="kpi-label">Robots actifs</div><div class="kpi-value olive">3 / 5</div><div class="kpi-delta">2 en recharge</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+        <div class="section-card">
+          <div class="sc-header"><div class="sc-title">Commandes en <span>cours</span></div><div class="sc-actions"><button class="sc-btn" onclick="showTab('orders',document.querySelector('.nav-item:nth-child(4)'))">Tout voir</button></div></div>
+          <table class="orders-table">
+            <thead><tr><th>ID</th><th>Articles</th><th>Siège</th><th>Statut</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody id="live-orders"></tbody>
+          </table>
+        </div>
+        <div class="section-card">
+          <div class="sc-header"><div class="sc-title">Ventes par <span>heure</span></div></div>
+          <div style="padding:16px">
+            <div class="mini-chart" id="hourly-chart"></div>
+            <div class="chart-labels" id="hourly-labels"></div>
+          </div>
+          <div style="padding:0 16px 16px">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700">Top Plats</div>
+            <div id="top-items"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="tab-panels" id="tab-orders">
+      <div class="section-card">
+        <div class="sc-header">
+          <div class="sc-title">Toutes les <span>commandes</span></div>
+          <div class="sc-actions">
+            <select onchange="filterOrders(this.value)">
+              <option value="all">Tous statuts</option>
+              <option value="new">Nouvelles</option>
+              <option value="prep">En préparation</option>
+              <option value="route">En route</option>
+              <option value="done">Livrées</option>
+            </select>
+            <button class="sc-btn primary" onclick="addFakeOrder()">+ Simuler commande</button>
+          </div>
+        </div>
+        <table class="orders-table">
+          <thead><tr><th>ID</th><th>Articles</th><th>Siège GPS</th><th>Statut</th><th>Robot</th><th>Total</th><th>Actions</th></tr></thead>
+          <tbody id="all-orders"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROBOTS -->
+    <div class="tab-panels" id="tab-robots">
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card mint"><div class="kpi-icon">✅</div><div class="kpi-label">Robots actifs</div><div class="kpi-value mint">3</div></div>
+        <div class="kpi-card cumin"><div class="kpi-icon">🔋</div><div class="kpi-label">En recharge</div><div class="kpi-value cumin">2</div></div>
+        <div class="kpi-card olive"><div class="kpi-icon">📦</div><div class="kpi-label">Livraisons total</div><div class="kpi-value olive">47</div></div>
+      </div>
+      <div class="robots-grid" id="robots-grid"></div>
+    </div>
+
+    <!-- MENU -->
+    <div class="tab-panels" id="tab-menu">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 16px">
+        <div class="sc-title" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text)">Gestion <span style="color:var(--saffron)">Menu</span></div>
+        <div class="sc-actions"><button class="sc-btn primary" onclick="alert('Formulaire d\'ajout à venir')">+ Ajouter plat</button></div>
+      </div>
+      <div class="menu-admin-grid" id="menu-admin-grid"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="tab-panels" id="tab-stats">
+      <div class="kpi-grid">
+        <div class="kpi-card saffron"><div class="kpi-icon">📅</div><div class="kpi-label">Commandes semaine</div><div class="kpi-value saffron">312</div><div class="kpi-delta up">↑ +24% vs S-1</div></div>
+        <div class="kpi-card mint"><div class="kpi-icon">⭐</div><div class="kpi-label">Note moyenne</div><div class="kpi-value mint">4.7</div><div class="kpi-delta up">↑ Excellente</div></div>
+        <div class="kpi-card cumin"><div class="kpi-icon">🔄</div><div class="kpi-label">Taux de retour</div><div class="kpi-value cumin">68%</div><div class="kpi-delta up">↑ Fidélité haute</div></div>
+        <div class="kpi-card olive"><div class="kpi-icon">🌍</div><div class="kpi-label">Nationalités</div><div class="kpi-value olive">18</div><div class="kpi-delta">Langues servies</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="section-card">
+          <div class="sc-header"><div class="sc-title">Ventes par <span>jour</span></div></div>
+          <div style="padding:20px">
+            <div class="mini-chart" id="daily-chart" style="height:80px"></div>
+            <div class="chart-labels" id="daily-labels"></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="sc-header"><div class="sc-title">Top <span>restaurants</span></div></div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px" id="top-restau"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tab-panels" id="tab-notifs">
+      <div class="section-card">
+        <div class="sc-header"><div class="sc-title">Notifica<span>tions</span></div><div class="sc-actions"><button class="sc-btn">Tout marquer lu</button></div></div>
+        <div style="padding:16px"><div class="notif-list" id="notif-list"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// THEME
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-icon').textContent=isDark?'☀️':'🌙';
+  document.getElementById('theme-label').textContent=isDark?'Jour':'Nuit';
+}
+
+// DATA - Moroccan dishes
+const MENU_DATA=[
+  {id:1,name:"Couscous Royal",price:75,emoji:"🫕",cat:"repas",active:true,sales:38,restau:"Dar Tajine"},
+  {id:2,name:"Tajine Poulet",price:65,emoji:"🍲",cat:"repas",active:true,sales:31,restau:"Dar Tajine"},
+  {id:3,name:"Tajine Kefta",price:60,emoji:"🥚",cat:"repas",active:true,sales:24,restau:"Dar Tajine"},
+  {id:4,name:"Brochette Kefta",price:45,emoji:"🥩",cat:"repas",active:true,sales:28,restau:"Casa Grill"},
+  {id:5,name:"Harira Maison",price:25,emoji:"🍜",cat:"snack",active:true,sales:52,restau:"Snack Medina"},
+  {id:6,name:"Msemen Farci",price:20,emoji:"🫓",cat:"snack",active:true,sales:35,restau:"Snack Medina"},
+  {id:7,name:"Thé à la Menthe",price:15,emoji:"🍵",cat:"boisson",active:true,sales:68,restau:"Sweet Maroc"},
+  {id:8,name:"Jus d'Orange",price:20,emoji:"🍊",cat:"boisson",active:true,sales:41,restau:"Dar Tajine"},
+  {id:9,name:"Chebakia",price:22,emoji:"🍯",cat:"dessert",active:true,sales:19,restau:"Sweet Maroc"},
+  {id:10,name:"Briouates Amandes",price:28,emoji:"🥐",cat:"dessert",active:false,sales:12,restau:"Sweet Maroc"},
+  {id:11,name:"Sellou",price:18,emoji:"🧁",cat:"dessert",active:true,sales:15,restau:"Sweet Maroc"},
+  {id:12,name:"Pizza Chefchaouen",price:50,emoji:"🍕",cat:"repas",active:false,sales:8,restau:"Pizza Goal"},
+];
+const ROBOTS_DATA=[
+  {id:1,name:"WayBot #1",status:"moving",location:"Secteur A · Couloir Est",battery:78,orders:12,current:"STD-2031"},
+  {id:2,name:"WayBot #2",status:"idle",location:"Station B · Niveau 1",battery:95,orders:9,current:null},
+  {id:3,name:"WayBot #3",status:"moving",location:"Secteur B · Couloir Nord",battery:62,orders:15,current:"STD-2030"},
+  {id:4,name:"WayBot #4",status:"charging",location:"Station C · Recharge",battery:34,orders:7,current:null},
+  {id:5,name:"WayBot #5",status:"moving",location:"Secteur C · Escalier-E",battery:81,orders:4,current:"STD-2032"},
+];
+let ORDERS=[
+  {id:"STD-2029",items:"Couscous Royal × 2",seat:"A-42",status:"done",robot:"WayBot #1",total:150,time:"09:12"},
+  {id:"STD-2030",items:"Tajine + Thé menthe",seat:"B-114",status:"route",robot:"WayBot #3",total:80,time:"09:28"},
+  {id:"STD-2031",items:"Kefta × 2, Jus",seat:"A-87",status:"prep",robot:"WayBot #1",total:110,time:"09:31"},
+  {id:"STD-2032",items:"Harira, Msemen",seat:"C-203",status:"new",robot:"-",total:45,time:"09:35"},
+  {id:"STD-2033",items:"Chebakia × 3, Thé",seat:"B-55",status:"new",robot:"-",total:61,time:"09:37"},
+];
+const STATUS_MAP={
+  new:{cls:'status-new',label:'Nouvelle'},
+  prep:{cls:'status-prep',label:'En préparation'},
+  route:{cls:'status-route',label:'En route 🤖'},
+  done:{cls:'status-done',label:'Livrée ✓'}
+};
+const catClassMap={repas:'mac-img-repas',snack:'mac-img-snack',boisson:'mac-img-boisson',dessert:'mac-img-dessert'};
+
+// TOPBAR DATE
+const now=new Date();
+document.getElementById('topbar-date').textContent=now.toLocaleDateString('fr-MA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// TAB MANAGER
+function showTab(name,navEl){
+  document.querySelectorAll('.tab-panels').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl)navEl.classList.add('active');
+  const titles={
+    dashboard:'Dash<span style="color:var(--saffron)">board</span>',
+    orders:'Com<span style="color:var(--saffron)">mandes</span>',
+    robots:'Ro<span style="color:var(--saffron)">bots</span>',
+    menu:'Ges<span style="color:var(--saffron)">tion Menu</span>',
+    stats:'Statisti<span style="color:var(--saffron)">ques</span>',
+    notifs:'Notifica<span style="color:var(--saffron)">tions</span>'
+  };
+  document.getElementById('page-heading').innerHTML=titles[name]||name;
+  if(name==='orders')renderAllOrders('all');
+  if(name==='robots')renderRobots();
+  if(name==='menu')renderMenuAdmin();
+  if(name==='stats')renderStats();
+  if(name==='notifs')renderNotifs();
+}
+
+function statusBadge(s){const m=STATUS_MAP[s]||STATUS_MAP.new;return`<span class="status-badge ${m.cls}"><span class="status-dot"></span>${m.label}</span>`}
+
+function renderLiveOrders(){
+  const active=ORDERS.filter(o=>o.status!=='done').slice(0,4);
+  document.getElementById('live-orders').innerHTML=active.map(o=>`
+    <tr>
+      <td><span class="order-id">${o.id}</span><div style="font-size:10px;color:var(--text3)">${o.time}</div></td>
+      <td><div class="order-items">${o.items}</div></td>
+      <td><span class="seat-tag">📍 ${o.seat}</span></td>
+      <td>${statusBadge(o.status)}</td>
+      <td><span style="font-size:12px;color:var(--text2)">${o.total} MAD</span></td>
+      <td><div class="action-btns">
+        <button class="act-btn accept" onclick="changeStatus('${o.id}','prep')" title="Accepter">✓</button>
+        <button class="act-btn robot" onclick="assignRobot('${o.id}')" title="Assigner robot">🤖</button>
+        <button class="act-btn reject" onclick="changeStatus('${o.id}','done')" title="Annuler">✕</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderAllOrders(filter){
+  const filtered=filter==='all'?ORDERS:ORDERS.filter(o=>o.status===filter);
+  document.getElementById('all-orders').innerHTML=filtered.map(o=>`
+    <tr>
+      <td><span class="order-id">${o.id}</span><div style="font-size:10px;color:var(--text3)">${o.time}</div></td>
+      <td><div style="font-weight:600;font-size:13px;color:var(--text)">${o.items}</div></td>
+      <td><span class="seat-tag">📍 ${o.seat}</span></td>
+      <td>${statusBadge(o.status)}</td>
+      <td><span style="font-size:12px;color:var(--text2)">${o.robot}</span></td>
+      <td><span class="amount-cell">${o.total} MAD</span></td>
+      <td><div class="action-btns">
+        <button class="act-btn accept" onclick="changeStatus('${o.id}','prep');renderAllOrders('all')" title="Préparer">🍳</button>
+        <button class="act-btn robot" onclick="assignRobot('${o.id}');renderAllOrders('all')" title="Envoyer robot">🤖</button>
+        <button class="act-btn reject" onclick="changeStatus('${o.id}','done');renderAllOrders('all')" title="Livré">✓</button>
+      </div></td>
+    </tr>`).join('');
+}
+function filterOrders(v){renderAllOrders(v)}
+function changeStatus(id,ns){const o=ORDERS.find(x=>x.id===id);if(o){o.status=ns;renderLiveOrders();updateKPI()}}
+function assignRobot(id){const o=ORDERS.find(x=>x.id===id);if(o){o.status='route';o.robot='WayBot #'+Math.ceil(Math.random()*3);renderLiveOrders();updateKPI();alert(`🤖 Robot assigné à ${id}!`)}}
+function addFakeOrder(){
+  const dishes=["Couscous × 2","Tajine Poulet","Harira + Msemen","Kefta + Thé","Chebakia × 3, Jus"];
+  const sectors=['A','B','C','D'];
+  const id='STD-'+(2040+ORDERS.length);
+  ORDERS.unshift({id,items:dishes[Math.floor(Math.random()*dishes.length)],seat:sectors[Math.floor(Math.random()*4)]+'-'+Math.floor(Math.random()*200+10),status:'new',robot:'-',total:Math.floor(Math.random()*130+30),time:new Date().toTimeString().slice(0,5)});
+  renderAllOrders('all');renderLiveOrders();updateKPI();
+  document.getElementById('nb-new').textContent=ORDERS.filter(o=>o.status==='new').length;
+}
+function updateKPI(){
+  const active=ORDERS.filter(o=>o.status!=='done');
+  document.getElementById('nb-orders').textContent=active.length;
+  document.getElementById('kpi-orders').textContent=ORDERS.length;
+}
+
+function renderRobots(){
+  document.getElementById('robots-grid').innerHTML=ROBOTS_DATA.map(r=>{
+    const sCls=r.status==='moving'?'moving':r.status==='charging'?'charging':'idle';
+    const sLabel=r.status==='moving'?'En mouvement':r.status==='charging'?'En recharge':'Disponible';
+    const bCls=r.battery<30?'low':r.battery<60?'mid':'';
+    const active=r.status==='moving'?'active-robot':'';
+    return`<div class="robot-card-admin ${active}">
+      <div class="rca-header">
+        <span class="rca-name">${r.name}</span>
+        <span class="rca-status ${sCls}">${sLabel}</span>
+      </div>
+      <div class="rca-info">
+        <div class="rca-row"><span class="rca-key">Position</span><span class="rca-val" style="font-size:11px">${r.location}</span></div>
+        <div class="rca-row"><span class="rca-key">Livraisons</span><span class="rca-val">${r.orders}</span></div>
+        <div class="rca-row"><span class="rca-key">Commande</span><span class="rca-val">${r.current||'—'}</span></div>
+        <div class="rca-row"><span class="rca-key">Batterie</span><span class="rca-val">${r.battery}%</span></div>
+        <div class="battery-bar"><div class="battery-fill ${bCls}" style="width:${r.battery}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMenuAdmin(){
+  document.getElementById('menu-admin-grid').innerHTML=MENU_DATA.map(item=>`
+    <div class="menu-admin-card">
+      <div class="mac-img ${catClassMap[item.cat]||'mac-img-repas'}">${item.emoji}</div>
+      <div class="mac-body">
+        <div class="mac-name">${item.name}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">${item.restau} · ${item.sales} ventes</div>
+        <div class="mac-price">${item.price} MAD</div>
+        <div class="mac-footer">
+          <button class="mac-edit" onclick="alert('Modifier ${item.name}')">✏ Modifier</button>
+          <div class="mac-toggle ${item.active?'on':''}" onclick="toggleItem(${item.id},this)" title="${item.active?'Désactiver':'Activer'}"></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function toggleItem(id,el){
+  const item=MENU_DATA.find(i=>i.id===id);
+  if(item){item.active=!item.active;el.className='mac-toggle '+(item.active?'on':'off')}
+}
+
+function renderHourlyChart(){
+  const hours=['10','11','12','13','14','15','16','17'];
+  const vals=[4,9,16,21,14,10,7,5];
+  const max=Math.max(...vals);
+  document.getElementById('hourly-chart').innerHTML=vals.map((v,i)=>`<div class="bar-item saffron-bar" style="height:${(v/max)*100}%" title="${v} commandes à ${hours[i]}h"></div>`).join('');
+  document.getElementById('hourly-labels').innerHTML=hours.map(h=>`<div class="chart-label">${h}h</div>`).join('');
+  const sorted=[...MENU_DATA].sort((a,b)=>b.sales-a.sales).slice(0,3);
+  document.getElementById('top-items').innerHTML=sorted.map(i=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;color:var(--text)">${i.emoji} ${i.name}</span>
+      <span style="font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--saffron)">${i.sales}</span>
+    </div>`).join('');
+}
+
+function renderStats(){
+  const days=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const vals=[42,48,39,58,52,71,44];
+  const max=Math.max(...vals);
+  document.getElementById('daily-chart').innerHTML=vals.map((v,i)=>`<div class="bar-item mint-bar" style="height:${(v/max)*100}%" title="${v} commandes"></div>`).join('');
+  document.getElementById('daily-labels').innerHTML=days.map(d=>`<div class="chart-label">${d}</div>`).join('');
+  const restaus=[
+    {name:'Dar Tajine',pct:38,color:'var(--saffron)'},
+    {name:'Casa Grill',pct:26,color:'var(--mint)'},
+    {name:'Sweet Maroc',pct:22,color:'#C8935A'},
+    {name:'Snack Medina',pct:14,color:'var(--harissa)'}
+  ];
+  document.getElementById('top-restau').innerHTML=restaus.map(r=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--text)"><span>${r.name}</span><span style="font-weight:700">${r.pct}%</span></div>
+      <div style="background:var(--bg3);border-radius:4px;height:7px;overflow:hidden"><div style="height:100%;border-radius:4px;background:${r.color};width:${r.pct}%;transition:width .5s"></div></div>
+    </div>`).join('');
+}
+
+function renderNotifs(){
+  const notifs=[
+    {type:'new-order',icon:'🛒',title:'Nouvelle commande STD-2033',text:'Siège B-55 · Chebakia × 3 + Thé · 61 MAD',time:'il y a 1 min'},
+    {type:'robot-alert',icon:'🔋',title:'WayBot #4 batterie faible',text:'Niveau à 34% — Retour station recommandé',time:'il y a 3 min'},
+    {type:'urgent',icon:'⚠️',title:'Commande STD-2031 en retard',text:'Temps de préparation dépasse 10 minutes',time:'il y a 5 min'},
+    {type:'new-order',icon:'✅',title:'STD-2029 livrée avec succès',text:'Siège A-42 · Couscous Royal · Note: 5/5 ⭐',time:'il y a 8 min'},
+    {type:'robot-alert',icon:'🤖',title:'WayBot #3 a livré STD-2028',text:'Retour à station B en cours',time:'il y a 12 min'},
+  ];
+  document.getElementById('notif-list').innerHTML=notifs.map(n=>`
+    <div class="notif-item ${n.type}">
+      <div class="notif-icon">${n.icon}</div>
+      <div class="notif-body"><h4>${n.title}</h4><p>${n.text}</p></div>
+      <span class="notif-time">${n.time}</span>
+    </div>`).join('');
+}
+
+// INIT
+renderLiveOrders();
+renderHourlyChart();
+renderRobots();
+
+// AUTO REFRESH
+setInterval(()=>{
+  ROBOTS_DATA.forEach(r=>{
+    if(r.status==='moving')r.battery=Math.max(10,r.battery-.5);
+    if(r.status==='charging')r.battery=Math.min(100,r.battery+1);
+  });
+  if(document.getElementById('tab-robots').classList.contains('active'))renderRobots();
+},3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>StadEat — Atlas Lions Stadium</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --saffron:#F5A623;--saffron-dark:#C47D0E;--saffron-light:#FFD070;
+  --mint:#2D9B6F;--mint-dark:#1E6E4E;--mint-light:#3FC98A;
+  --harissa:#D94F2B;--harissa-dark:#A83618;--harissa-light:#F06A44;
+  --cumin:#8B5E3C;--olive:#556B2F;
+  --bg:#0F0E0A;--bg2:#181612;--bg3:#222018;--bg4:#2C2820;
+  --border:#35302A;--border2:#45403A;
+  --text:#F5F0E8;--text2:#B0A898;--text3:#706860;
+  --card-bg:#1C1A14;--input-bg:#14120E;
+  --font-display:'Playfair Display',serif;
+  --font-body:'DM Sans',sans-serif;
+  --r:14px;--r2:10px;--r3:22px;
+  --shadow:0 4px 24px rgba(0,0,0,.45);
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"]{
+  --bg:#FEFBF3;--bg2:#F5F0E3;--bg3:#EDE7D5;--bg4:#E0D9C5;
+  --border:#D5CCBA;--border2:#C0B8A5;
+  --text:#1A1610;--text2:#5A5040;--text3:#8A8070;
+  --card-bg:#FFFFFF;--input-bg:#F0EBE0;
+  --shadow:0 4px 24px rgba(0,0,0,.1);
+}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+.phone-frame{max-width:420px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.food-bg{position:absolute;inset:0;opacity:.035;pointer-events:none;
+  background-image:radial-gradient(circle at 15% 25%,var(--saffron) 1.5px,transparent 1.5px),
+  radial-gradient(circle at 85% 75%,var(--mint) 1.5px,transparent 1.5px),
+  radial-gradient(circle at 50% 50%,var(--harissa) 1px,transparent 1px);
+  background-size:70px 70px,90px 90px,50px 50px}
+.statusbar{display:flex;justify-content:space-between;padding:12px 20px 4px;font-size:11px;color:var(--text3);font-weight:500}
+
+/* ── HERO ── */
+.hero{position:relative;padding:0 20px 28px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;transition:background .3s}
+[data-theme="dark"] .hero-bg{background:linear-gradient(135deg,#1A0F00 0%,#0D1A10 55%,#1A0D0A 100%)}
+[data-theme="light"] .hero-bg{background:linear-gradient(135deg,#FFF3D6 0%,#E8F5EE 55%,#FFF0E8 100%)}
+.hero-stripe{position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--harissa),var(--saffron),var(--mint),var(--olive));z-index:2}
+.hero-content{position:relative;z-index:3}
+.app-logo{display:flex;align-items:center;gap:10px;padding-top:8px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--saffron),var(--harissa));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(245,166,35,.3)}
+.logo-text{font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--saffron);letter-spacing:3px;text-transform:uppercase;margin-top:-3px}
+.hero-title{font-family:var(--font-display);font-size:38px;font-weight:900;letter-spacing:1px;line-height:1.05;margin-top:18px;color:var(--text)}
+.hero-title span{color:var(--saffron)}
+.hero-subtitle{font-size:13px;color:var(--text2);margin-top:6px}
+.hero-badges{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.badge{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-harissa{background:rgba(217,79,43,.15);color:var(--harissa-light);border:1px solid rgba(217,79,43,.3)}
+.badge-mint{background:rgba(45,155,111,.15);color:var(--mint-light);border:1px solid rgba(45,155,111,.3)}
+.badge-saffron{background:rgba(245,166,35,.15);color:var(--saffron);border:1px solid rgba(245,166,35,.3)}
+
+/* ── GPS ── */
+.gps-banner{margin:16px 16px 0;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.gps-dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px rgba(45,155,111,.2);animation:gpsP 2s infinite;flex-shrink:0}
+@keyframes gpsP{0%,100%{box-shadow:0 0 0 3px rgba(45,155,111,.2)}50%{box-shadow:0 0 0 7px rgba(45,155,111,.05)}}
+.gps-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.gps-location{font-size:13px;font-weight:600;color:var(--text);margin-top:1px}
+.gps-change{font-size:11px;color:var(--mint);font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* ── SECTIONS ── */
+.section{padding:20px 16px 0}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-title{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text)}
+.section-title span{color:var(--saffron)}
+.see-all{font-size:12px;color:var(--mint);font-weight:600;cursor:pointer}
+
+/* ── RESTAURANTS ── */
+.restau-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;-ms-overflow-style:none;scrollbar-width:none}
+.restau-scroll::-webkit-scrollbar{display:none}
+.restau-card{min-width:155px;background:var(--card-bg);border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid var(--border);transition:var(--transition);flex-shrink:0}
+.restau-card:hover,.restau-card.selected{transform:translateY(-3px);border-color:var(--saffron);box-shadow:0 8px 24px rgba(245,166,35,.2)}
+.restau-card-img{height:88px;overflow:hidden;position:relative}
+.restau-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s;display:block}
+.restau-card:hover .restau-card-img img{transform:scale(1.08)}
+.restau-card-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.5))}
+.restau-badge{position:absolute;top:6px;right:6px;background:var(--mint);color:white;font-size:9px;padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.5px;z-index:1}
+.restau-card-body{padding:10px 12px}
+.restau-name{font-weight:700;font-size:13px;color:var(--text)}
+.restau-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.restau-stars{color:var(--saffron);font-size:11px;margin-top:4px}
+
+/* ── CATEGORY TABS ── */
+.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-ms-overflow-style:none;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:1px solid var(--border2);color:var(--text2);transition:var(--transition);background:transparent}
+.cat-tab.active{background:var(--saffron);border-color:var(--saffron);color:#1A0F00}
+
+/* ── MENU ITEMS (horizontal card with real image) ── */
+.menu-grid{display:flex;flex-direction:column;gap:12px;padding-bottom:140px}
+.menu-item{background:var(--card-bg);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:var(--transition);display:flex}
+.menu-item:hover{border-color:var(--border2);box-shadow:var(--shadow)}
+.menu-item-img{width:100px;height:110px;flex-shrink:0;overflow:hidden;position:relative}
+.menu-item-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s;display:block}
+.menu-item:hover .menu-item-img img{transform:scale(1.1)}
+.img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--bg3)}
+.menu-item-body{flex:1;padding:12px 13px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.menu-item-name{font-weight:700;font-size:14px;color:var(--text)}
+.menu-item-desc{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4;flex:1}
+.menu-item-restau{font-size:10px;color:var(--text3);margin-top:4px}
+.menu-item-tags{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600}
+.tag-halal{background:rgba(45,155,111,.15);color:var(--mint-light)}
+.tag-hot{background:rgba(217,79,43,.15);color:var(--harissa-light)}
+.tag-pop{background:rgba(245,166,35,.15);color:var(--saffron)}
+.menu-item-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.menu-price{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--saffron)}
+.add-btn{width:32px;height:32px;background:var(--saffron);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#1A0F00;font-size:20px;cursor:pointer;border:none;transition:var(--transition);font-weight:700;flex-shrink:0}
+.add-btn:hover{background:var(--saffron-light);transform:scale(1.12)}
+.add-btn.added{background:var(--mint);color:white}
+
+/* ── CART BAR ── */
+.cart-bar{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:388px;background:linear-gradient(135deg,var(--saffron-dark),var(--saffron));border-radius:var(--r3);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:0 8px 32px rgba(245,166,35,.4);transition:var(--transition);z-index:100}
+.cart-bar:hover{transform:translateX(-50%) translateY(-2px)}
+.cart-bar-left{display:flex;align-items:center;gap:10px}
+.cart-count{background:rgba(0,0,0,.2);border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px;color:#1A0F00}
+.cart-label{font-weight:700;font-size:14px;color:#1A0F00}
+.cart-total-disp{font-family:var(--font-display);font-size:19px;color:#1A0F00;font-weight:700}
+
+/* ── CART SCREEN ── */
+.cart-header{padding:16px 16px 0;display:flex;align-items:center;gap:14px}
+.back-btn{width:36px;height:36px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);font-size:16px;color:var(--text);flex-shrink:0;transition:var(--transition)}
+.back-btn:hover{border-color:var(--saffron);color:var(--saffron)}
+.page-title{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--text)}
+.page-title span{color:var(--saffron)}
+.cart-items{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cart-item{background:var(--card-bg);border-radius:var(--r);display:flex;align-items:center;border:1px solid var(--border);overflow:hidden}
+.cart-item-img{width:60px;height:60px;flex-shrink:0;overflow:hidden}
+.cart-item-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cart-item-body{flex:1;padding:10px 12px}
+.cart-item-name{font-weight:600;font-size:13px;color:var(--text)}
+.cart-item-restau{font-size:11px;color:var(--text3);margin-top:1px}
+.cart-item-price{font-family:var(--font-display);font-size:16px;color:var(--saffron);font-weight:700}
+.qty-ctrl{display:flex;align-items:center;gap:8px;padding-right:12px}
+.qty-btn{width:28px;height:28px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);transition:var(--transition)}
+.qty-btn:hover{background:var(--saffron);border-color:var(--saffron);color:#1A0F00}
+.qty-num{font-weight:700;font-size:14px;min-width:18px;text-align:center;color:var(--text)}
+.info-card{margin:0 16px 14px;background:var(--card-bg);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border)}
+.info-card-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600}
+.seat-input-row{display:flex;gap:8px;margin-top:10px}
+.seat-input{flex:1;background:var(--input-bg);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--text);font-family:var(--font-body);outline:none;transition:var(--transition)}
+.seat-input:focus{border-color:var(--mint)}
+.seat-confirm{background:var(--mint);border:none;border-radius:10px;padding:9px 16px;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);white-space:nowrap;transition:var(--transition)}
+.pay-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-opt{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:12px;text-align:center;cursor:pointer;transition:var(--transition)}
+.pay-opt.selected{border-color:var(--mint);background:rgba(45,155,111,.1)}
+.pay-opt-icon{font-size:22px;margin-bottom:4px}
+.pay-opt-label{font-size:11px;font-weight:600;color:var(--text2)}
+.pay-opt.selected .pay-opt-label{color:var(--mint-light)}
+.summary-card{margin:0 16px 14px;background:var(--card-bg);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border)}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);padding:4px 0}
+.sum-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--text);padding:10px 0 0;border-top:1px solid var(--border);margin-top:6px}
+.sum-total-price{font-family:var(--font-display);font-size:22px;color:var(--saffron);font-weight:700}
+.checkout-btn{margin:0 16px 32px;background:linear-gradient(135deg,var(--saffron-dark),var(--saffron));border:none;border-radius:var(--r3);padding:16px 20px;width:calc(100% - 32px);color:#1A0F00;font-family:var(--font-display);font-size:21px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(245,166,35,.35);transition:var(--transition)}
+.checkout-btn:hover{transform:translateY(-2px)}
+.stripe-bar{height:3px;background:linear-gradient(90deg,var(--harissa),var(--saffron),var(--mint),var(--olive));border-radius:2px;margin:0 16px 14px}
+
+/* ── TRACKING ── */
+.track-hero{background:var(--card-bg);margin:16px;border-radius:var(--r);padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.track-hero-accent{position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(to bottom,var(--saffron),var(--harissa))}
+.track-order-id{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.track-order-num{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--text);margin-top:2px}
+.track-order-num span{color:var(--saffron)}
+.track-eta{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+.track-eta-num{font-family:var(--font-display);font-size:52px;color:var(--harissa-light);font-weight:900;line-height:1}
+.track-eta-label{font-size:13px;color:var(--text2)}
+.track-steps{margin:0 16px;display:flex;flex-direction:column}
+.track-step{display:flex;gap:14px;padding:12px 0;position:relative}
+.track-step:not(:last-child)::after{content:'';position:absolute;left:15px;top:44px;bottom:-12px;width:2px;background:var(--border)}
+.track-step.done::after{background:var(--mint)}
+.step-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1;background:var(--bg3);border:2px solid var(--border)}
+.track-step.done .step-icon{background:var(--mint);border-color:var(--mint);color:white}
+.track-step.active .step-icon{background:var(--saffron);border-color:var(--saffron);animation:stepP 1.5s infinite}
+@keyframes stepP{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.4)}50%{box-shadow:0 0 0 8px rgba(245,166,35,0)}}
+.step-body{flex:1;padding-top:4px}
+.step-title{font-weight:600;font-size:14px;color:var(--text)}
+.track-step.pending .step-title{color:var(--text3)}
+.step-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.robot-card{margin:14px 16px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:14px}
+.robot-icon-box{width:52px;height:52px;background:linear-gradient(135deg,var(--saffron-dark),var(--harissa-dark));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.robot-info h4{font-weight:700;font-size:14px;color:var(--text)}
+.robot-info p{font-size:12px;color:var(--text3);margin-top:3px}
+.robot-status-txt{font-size:11px;color:var(--mint-light);font-weight:600;margin-top:4px}
+.unlock-section{margin:14px 16px 32px;background:var(--card-bg);border:2px dashed var(--saffron);border-radius:var(--r);padding:18px;text-align:center}
+.unlock-title{font-family:var(--font-display);font-size:21px;font-weight:700;color:var(--saffron);margin-top:8px}
+.unlock-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.unlock-code{display:flex;justify-content:center;gap:8px;margin:14px 0}
+.code-digit{width:46px;height:54px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:28px;color:var(--text);font-weight:700}
+.unlock-btn{background:linear-gradient(135deg,var(--saffron-dark),var(--saffron));border:none;border-radius:12px;padding:12px 28px;color:#1A0F00;font-family:var(--font-body);font-weight:700;font-size:14px;cursor:pointer;transition:var(--transition)}
+
+/* ── NAV BAR — 5 items with theme toggle ── */
+.nav-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--bg2);border-top:1px solid var(--border);padding:8px 4px 14px;display:flex;justify-content:space-around;z-index:99;transition:background .3s,border-color .3s}
+.nav-itm{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:0 2px}
+.nav-ico{font-size:19px;opacity:.4;transition:var(--transition);line-height:1}
+.nav-lbl{font-size:9px;color:var(--text3);font-weight:500;white-space:nowrap;text-align:center}
+.nav-itm.active .nav-ico{opacity:1}
+.nav-itm.active .nav-lbl{color:var(--saffron)}
+/* Theme button styling */
+.nav-itm.theme-nav .nav-ico{opacity:.55;font-size:17px}
+.nav-itm.theme-nav:hover .nav-ico{opacity:1}
+.nav-itm.theme-nav .nav-lbl{color:var(--text3)}
+.nav-itm.theme-nav:hover .nav-lbl{color:var(--saffron)}
+
+.scroll-content{flex:1;overflow-y:auto;padding-bottom:80px;-ms-overflow-style:none;scrollbar-width:none}
+.scroll-content::-webkit-scrollbar{display:none}
+.loc-row{display:flex;align-items:center;gap:10px}
+.loc-icon{width:36px;height:36px;background:rgba(45,155,111,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.loc-info{flex:1}
+.loc-main{font-weight:600;font-size:13px;color:var(--text)}
+.loc-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.loc-edit{font-size:11px;color:var(--mint);font-weight:600;cursor:pointer}
+.profile-avatar{width:80px;height:80px;background:linear-gradient(135deg,var(--saffron),var(--harissa));border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 4px 20px rgba(245,166,35,.3)}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="food-bg"></div>
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-stripe"></div>
+    <div class="hero-content">
+      <div class="statusbar"><span>9:41</span><span>🔋 87%</span></div>
+      <div class="app-logo">
+        <div class="logo-icon">🍽</div>
+        <div><div class="logo-text">StadEat</div><div class="logo-sub">Atlas Lions Stadium</div></div>
+      </div>
+      <div class="hero-title">Saveurs<br><span>Marocaines</span></div>
+      <div class="hero-subtitle">Livraison directe à ton siège par robot 🤖</div>
+      <div class="hero-badges">
+        <span class="badge badge-harissa">🤖 Robot delivery</span>
+        <span class="badge badge-mint">✓ Halal</span>
+        <span class="badge badge-saffron">⚡ 12 min</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-content">
+    <div class="gps-banner">
+      <div class="gps-dot"></div>
+      <div style="flex:1">
+        <div class="gps-label">Position actuelle</div>
+        <div class="gps-location" id="gps-display">Secteur B · Siège 114 · Tribune Nord</div>
+      </div>
+      <span class="gps-change" onclick="goTo('cart')">Changer</span>
+    </div>
+    <div class="section">
+      <div class="section-header"><div class="section-title">Restau<span>rants</span></div><span class="see-all">Voir tout</span></div>
+      <div class="restau-scroll" id="restau-scroll"></div>
+    </div>
+    <div class="section" style="margin-top:20px">
+      <div class="section-header"><div class="section-title">Me<span>nu</span></div></div>
+      <div class="cat-tabs">
+        <div class="cat-tab active" onclick="filterCat(this,'all')">Tout</div>
+        <div class="cat-tab" onclick="filterCat(this,'repas')">🫕 Plats</div>
+        <div class="cat-tab" onclick="filterCat(this,'snack')">🌮 Snacks</div>
+        <div class="cat-tab" onclick="filterCat(this,'boisson')">🍵 Boissons</div>
+        <div class="cat-tab" onclick="filterCat(this,'dessert')">🍯 Desserts</div>
+      </div>
+    </div>
+    <div class="section" style="padding-top:14px"><div class="menu-grid" id="menu-grid"></div></div>
+  </div>
+  <div class="cart-bar" id="cart-bar" onclick="goTo('cart')" style="display:none">
+    <div class="cart-bar-left">
+      <span class="cart-count" id="ccount">0</span>
+      <span class="cart-label">Voir le panier</span>
+    </div>
+    <span class="cart-total-disp" id="ctotal">0 MAD</span>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-itm active" onclick="goTo('home')"><div class="nav-ico">🏠</div><div class="nav-lbl">Accueil</div></div>
+    <div class="nav-itm" onclick="goTo('cart')"><div class="nav-ico">🛒</div><div class="nav-lbl">Panier</div></div>
+    <div class="nav-itm" onclick="goTo('tracking')"><div class="nav-ico">📍</div><div class="nav-lbl">Suivi</div></div>
+    <div class="nav-itm" onclick="goTo('profile')"><div class="nav-ico">👤</div><div class="nav-lbl">Profil</div></div>
+    <div class="nav-itm theme-nav" id="tn1" onclick="toggleTheme()"><div class="nav-ico">🌙</div><div class="nav-lbl">Nuit</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ CART ══════════════════ -->
+<div class="screen" id="screen-cart">
+  <div class="food-bg"></div>
+  <div class="statusbar"><span>9:41</span><span>🔋 87%</span></div>
+  <div class="cart-header"><div class="back-btn" onclick="goTo('home')">←</div><div class="page-title">Mon Pa<span>nier</span></div></div>
+  <div class="scroll-content">
+    <div class="cart-items" id="cart-items-list"></div>
+    <div class="info-card" style="margin-bottom:14px">
+      <div class="info-card-title">Livraison à</div>
+      <div class="loc-row">
+        <div class="loc-icon">📍</div>
+        <div class="loc-info">
+          <div class="loc-main" id="dloc">Secteur B · Siège 114</div>
+          <div class="loc-sub">Tribune Nord · Niveau 1</div>
+        </div>
+        <span class="loc-edit" onclick="document.getElementById('sinput').focus()">Modifier</span>
+      </div>
+      <div class="seat-input-row">
+        <input class="seat-input" id="sinput" placeholder="Ex: B-114, C-22..." type="text">
+        <button class="seat-confirm" onclick="confirmSeat()">✓ GPS</button>
+      </div>
+    </div>
+    <div class="info-card" style="margin-bottom:14px">
+      <div class="info-card-title">Mode de paiement</div>
+      <div class="pay-options">
+        <div class="pay-opt selected" onclick="selPay(this)"><div class="pay-opt-icon">💳</div><div class="pay-opt-label">Carte bancaire</div></div>
+        <div class="pay-opt" onclick="selPay(this)"><div class="pay-opt-icon">📱</div><div class="pay-opt-label">Mobile Pay</div></div>
+        <div class="pay-opt" onclick="selPay(this)"><div class="pay-opt-icon">💵</div><div class="pay-opt-label">Cash</div></div>
+        <div class="pay-opt" onclick="selPay(this)"><div class="pay-opt-icon">🏦</div><div class="pay-opt-label">Virement</div></div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="sum-row"><span>Sous-total</span><span id="sub-val">0 MAD</span></div>
+      <div class="sum-row"><span>Livraison robot</span><span style="color:var(--mint)">GRATUIT</span></div>
+      <div class="sum-row"><span>TVA (20%)</span><span id="tva-val">0 MAD</span></div>
+      <div class="sum-total"><span>Total</span><span class="sum-total-price" id="tot-val">0 MAD</span></div>
+    </div>
+    <div class="stripe-bar"></div>
+    <button class="checkout-btn" onclick="placeOrder()"><span>COMMANDER</span><span id="btn-total">0 MAD</span></button>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-itm" onclick="goTo('home')"><div class="nav-ico">🏠</div><div class="nav-lbl">Accueil</div></div>
+    <div class="nav-itm active" onclick="goTo('cart')"><div class="nav-ico">🛒</div><div class="nav-lbl">Panier</div></div>
+    <div class="nav-itm" onclick="goTo('tracking')"><div class="nav-ico">📍</div><div class="nav-lbl">Suivi</div></div>
+    <div class="nav-itm" onclick="goTo('profile')"><div class="nav-ico">👤</div><div class="nav-lbl">Profil</div></div>
+    <div class="nav-itm theme-nav" id="tn2" onclick="toggleTheme()"><div class="nav-ico">🌙</div><div class="nav-lbl">Nuit</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ TRACKING ══════════════════ -->
+<div class="screen" id="screen-tracking">
+  <div class="food-bg"></div>
+  <div class="statusbar"><span>9:41</span><span>🔋 87%</span></div>
+  <div class="cart-header"><div class="back-btn" onclick="goTo('home')">←</div><div class="page-title">Sui<span>vi</span></div></div>
+  <div class="scroll-content">
+    <div class="track-hero">
+      <div class="track-hero-accent"></div>
+      <div class="track-order-id">Commande</div>
+      <div class="track-order-num">STD<span>-2030</span></div>
+      <div class="track-eta">
+        <div class="track-eta-num" id="eta">12</div>
+        <div class="track-eta-label">minutes restantes<br><span style="font-size:11px;color:var(--text3)">Siège B-114 · Tribune Nord</span></div>
+      </div>
+    </div>
+    <div class="track-steps">
+      <div class="track-step done"><div class="step-icon">✓</div><div class="step-body"><div class="step-title">Commande confirmée</div><div class="step-sub">09:28 · Paiement accepté</div></div></div>
+      <div class="track-step done"><div class="step-icon">✓</div><div class="step-body"><div class="step-title">En préparation</div><div class="step-sub">Dar Tajine · Cuisine</div></div></div>
+      <div class="track-step active"><div class="step-icon">🤖</div><div class="step-body"><div class="step-title">Robot en route</div><div class="step-sub">WayBot #3 · Couloir B-Est</div></div></div>
+      <div class="track-step pending"><div class="step-icon">📦</div><div class="step-body"><div class="step-title">Arrivée au siège</div><div class="step-sub">En attente</div></div></div>
+    </div>
+    <div class="robot-card">
+      <div class="robot-icon-box">🤖</div>
+      <div class="robot-info"><h4>WayBot #3</h4><p>Secteur B · 45m restants</p><div class="robot-status-txt">▶ En mouvement · LED verte</div></div>
+    </div>
+    <div class="unlock-section">
+      <div style="font-size:40px">🔐</div>
+      <div class="unlock-title">Code d'Ouverture</div>
+      <div class="unlock-sub">Montre ce code au robot pour déverrouiller ta box</div>
+      <div class="unlock-code">
+        <div class="code-digit">7</div><div class="code-digit">4</div><div class="code-digit">2</div><div class="code-digit">9</div>
+      </div>
+      <button class="unlock-btn" onclick="alert('🎉 Box déverrouillée! بالصحة!')">Déverrouiller la Box</button>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-itm" onclick="goTo('home')"><div class="nav-ico">🏠</div><div class="nav-lbl">Accueil</div></div>
+    <div class="nav-itm" onclick="goTo('cart')"><div class="nav-ico">🛒</div><div class="nav-lbl">Panier</div></div>
+    <div class="nav-itm active" onclick="goTo('tracking')"><div class="nav-ico">📍</div><div class="nav-lbl">Suivi</div></div>
+    <div class="nav-itm" onclick="goTo('profile')"><div class="nav-ico">👤</div><div class="nav-lbl">Profil</div></div>
+    <div class="nav-itm theme-nav" id="tn3" onclick="toggleTheme()"><div class="nav-ico">🌙</div><div class="nav-lbl">Nuit</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ PROFILE ══════════════════ -->
+<div class="screen" id="screen-profile">
+  <div class="food-bg"></div>
+  <div class="statusbar"><span>9:41</span><span>🔋 87%</span></div>
+  <div class="cart-header"><div class="back-btn" onclick="goTo('home')">←</div><div class="page-title">Pro<span>fil</span></div></div>
+  <div class="scroll-content" style="padding:16px">
+    <div style="text-align:center;padding:24px 0 20px">
+      <div class="profile-avatar">👤</div>
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text)">Supporter #114</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:4px">Atlas Lions Fan · Maroc 2030</div>
+    </div>
+    <div class="info-card" style="margin-bottom:12px">
+      <div class="info-card-title">Mes infos</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <input class="seat-input" placeholder="Nom complet" style="width:100%">
+        <input class="seat-input" placeholder="Email" style="width:100%">
+        <input class="seat-input" placeholder="Téléphone" style="width:100%">
+      </div>
+    </div>
+    <div class="info-card" style="margin-bottom:12px">
+      <div class="info-card-title">Historique commandes</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+          <span>STD-2028 · Couscous + Thé</span><span style="color:var(--saffron);font-family:var(--font-display);font-weight:700">80 MAD</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+          <span>STD-2027 · Tajine + Jus</span><span style="color:var(--saffron);font-family:var(--font-display);font-weight:700">75 MAD</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:10px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+          <span>STD-2026 · Harira + Msemen</span><span style="color:var(--saffron);font-family:var(--font-display);font-weight:700">42 MAD</span>
+        </div>
+      </div>
+    </div>
+    <button class="checkout-btn" style="width:100%;justify-content:center;gap:12px" onclick="alert('Sauvegardé! ✓')"><span>SAUVEGARDER</span></button>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-itm" onclick="goTo('home')"><div class="nav-ico">🏠</div><div class="nav-lbl">Accueil</div></div>
+    <div class="nav-itm" onclick="goTo('cart')"><div class="nav-ico">🛒</div><div class="nav-lbl">Panier</div></div>
+    <div class="nav-itm" onclick="goTo('tracking')"><div class="nav-ico">📍</div><div class="nav-lbl">Suivi</div></div>
+    <div class="nav-itm active" onclick="goTo('profile')"><div class="nav-ico">👤</div><div class="nav-lbl">Profil</div></div>
+    <div class="nav-itm theme-nav" id="tn4" onclick="toggleTheme()"><div class="nav-ico">🌙</div><div class="nav-lbl">Nuit</div></div>
+  </div>
+</div>
+
+</div><!-- end phone-frame -->
+
+<script>
+// ─── THEME ───────────────────────────────────────────
+let isDark=true;
+function toggleTheme(){
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  const ico=isDark?'🌙':'☀️';
+  const lbl=isDark?'Nuit':'Jour';
+  document.querySelectorAll('.theme-nav .nav-ico').forEach(el=>el.textContent=ico);
+  document.querySelectorAll('.theme-nav .nav-lbl').forEach(el=>el.textContent=lbl);
+}
+
+// ─── RESTAURANTS with Unsplash real food images ───────
+const RESTAUS=[
+  {name:"Dar Tajine",meta:"Tajines · Couscous",stars:"★★★★★",rating:"4.8",
+   img:"https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=320&q=75&fit=crop"},
+  {name:"Casa Grill",meta:"Brochettes · Kefta",stars:"★★★★★",rating:"4.9",
+   img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=320&q=75&fit=crop"},
+  {name:"Sweet Maroc",meta:"Pâtisseries · Thé",stars:"★★★★☆",rating:"4.5",
+   img:"https://images.unsplash.com/photo-1568051243851-f9b136146e97?w=320&q=75&fit=crop"},
+  {name:"Snack Medina",meta:"Msemen · Harira",stars:"★★★★☆",rating:"4.3",
+   img:"https://images.unsplash.com/photo-1547592180-85f173990554?w=320&q=75&fit=crop"},
+];
+
+function renderRestaus(){
+  document.getElementById('restau-scroll').innerHTML=RESTAUS.map((r,i)=>`
+    <div class="restau-card ${i===0?'selected':''}" onclick="selR(this)">
+      <div class="restau-card-img">
+        <img src="${r.img}" alt="${r.name}" loading="lazy">
+        <div class="restau-card-img-overlay"></div>
+        <span class="restau-badge">OUVERT</span>
+      </div>
+      <div class="restau-card-body">
+        <div class="restau-name">${r.name}</div>
+        <div class="restau-meta">${r.meta}</div>
+        <div class="restau-stars">${r.stars} <span style="color:var(--text3)">${r.rating}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── MENU with real Unsplash food images ─────────────
+const MENU=[
+  {id:1, name:"Couscous Royal",         desc:"Semoule fine, légumes, merguez, agneau, bouillon marocain",       price:75, cat:"repas",   tags:["halal","pop"], restau:"Dar Tajine",
+   img:"https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=200&q=75&fit=crop"},
+  {id:2, name:"Tajine Poulet & Olives", desc:"Poulet fermier, olives vertes, citron confit, safran",             price:65, cat:"repas",   tags:["halal","pop"], restau:"Dar Tajine",
+   img:"https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=75&fit=crop"},
+  {id:3, name:"Tajine Kefta & Œufs",   desc:"Boulettes d'agneau épicées, œufs miroir, sauce tomate maison",    price:60, cat:"repas",   tags:["halal","hot"], restau:"Dar Tajine",
+   img:"https://images.unsplash.com/photo-1529543544282-ea669407fca3?w=200&q=75&fit=crop"},
+  {id:4, name:"Brochette Kefta",        desc:"Kefta d'agneau grillée, pain marocain, harissa maison",           price:45, cat:"repas",   tags:["halal"],       restau:"Casa Grill",
+   img:"https://images.unsplash.com/photo-1544025162-d76694265947?w=200&q=75&fit=crop"},
+  {id:5, name:"Harira Maison",          desc:"Soupe traditionnelle, tomates, lentilles, coriandre fraîche",     price:25, cat:"snack",   tags:["halal","hot","pop"], restau:"Snack Medina",
+   img:"https://images.unsplash.com/photo-1547592166-23ac45744acd?w=300&q=80&fit=crop"},
+  {id:6, name:"Msemen Farci",           desc:"Crêpe feuilletée marocaine, fromage fondu ou kefta épicée",       price:20, cat:"snack",   tags:["halal"],       restau:"Snack Medina",
+   img:"https://images.unsplash.com/photo-1600335895229-6e75511892c8?w=200&q=75&fit=crop"},
+  {id:7, name:"Sandwich Merguez",       desc:"Merguez grillée, batbout maison, harissa, cumin",                 price:28, cat:"snack",   tags:["halal","hot"], restau:"Snack Medina",
+   img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&q=75&fit=crop"},
+  {id:8, name:"Thé à la Menthe",        desc:"Thé Touareg, menthe fraîche marocaine, sucre en pain",            price:15, cat:"boisson", tags:["halal","pop"], restau:"Sweet Maroc",
+   img:"https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=200&q=75&fit=crop"},
+  {id:9, name:"Jus d'Orange Frais",     desc:"Oranges de Berkane pressées à la minute",                         price:20, cat:"boisson", tags:["pop"],         restau:"Dar Tajine",
+   img:"https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=200&q=75&fit=crop"},
+  {id:10,name:"Citronnade Menthe",      desc:"Citrons pressés, menthe, fleur d'oranger, sucre roux",            price:22, cat:"boisson", tags:[],              restau:"Sweet Maroc",
+   img:"https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=200&q=75&fit=crop"},
+  {id:11,name:"Chebakia",              desc:"Pâtisserie croustillante, miel, sésame, eau de fleur d'oranger",   price:22, cat:"dessert", tags:["halal","pop"], restau:"Sweet Maroc",
+   img:"https://images.unsplash.com/photo-1568051243851-f9b136146e97?w=200&q=75&fit=crop"},
+  {id:12,name:"Briouates aux Amandes", desc:"Feuilleté doré, amandes grillées, cannelle, sucre glace",          price:28, cat:"dessert", tags:["halal"],       restau:"Sweet Maroc",
+   img:"https://images.unsplash.com/photo-1519676867240-f03562e64548?w=300&q=80&fit=crop"},
+  {id:13,name:"Sellou",               desc:"Farine grillée, amandes, sésame, miel, anis — énergie traditionnelle",price:18,cat:"dessert",tags:["halal"],       restau:"Sweet Maroc",
+    img:"https://tse1.mm.bing.net/th/id/OIP.mGLf0ngo4m_fnsK-n7986AHaF7?rs=1&pid=ImgDetMain&o=7&rm=3"},
+];
+
+let cart={}, currentCat='all';
+const tagMap={
+  halal:{cls:'tag-halal',label:'Halal ✓'},
+  hot:  {cls:'tag-hot',  label:'Épicé 🌶'},
+  pop:  {cls:'tag-pop',  label:'Populaire ⭐'}
+};
+function tagHTML(t){const v=tagMap[t];return v?`<span class="tag ${v.cls}">${v.label}</span>`:''}
+
+function imgTag(src,alt,fallbackEmoji){
+  return `<img src="${src}" alt="${alt}" loading="lazy"
+    style="width:100%;height:100%;object-fit:cover;display:block"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:30px;background:var(--bg3)">${fallbackEmoji}</div>`;
+}
+
+function renderMenu(){
+  const items=currentCat==='all'?MENU:MENU.filter(i=>i.cat===currentCat);
+  document.getElementById('menu-grid').innerHTML=items.map(i=>`
+    <div class="menu-item">
+      <div class="menu-item-img">${imgTag(i.img,i.name,'🍽')}</div>
+      <div class="menu-item-body">
+        <div class="menu-item-name">${i.name}</div>
+        <div class="menu-item-desc">${i.desc}</div>
+        <div class="menu-item-restau">📍 ${i.restau}</div>
+        <div class="menu-item-tags">${i.tags.map(tagHTML).join('')}</div>
+        <div class="menu-item-footer">
+          <span class="menu-price">${i.price} MAD</span>
+          <button class="add-btn ${cart[i.id]?'added':''}" onclick="addItem(${i.id})">${cart[i.id]?'✓':'+'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function addItem(id){cart[id]=(cart[id]||0)+1;renderMenu();updateBar()}
+function updateBar(){
+  const total=Object.entries(cart).reduce((s,[id,q])=>{const i=MENU.find(x=>x.id==id);return s+(i?i.price*q:0)},0);
+  const count=Object.values(cart).reduce((s,q)=>s+q,0);
+  document.getElementById('cart-bar').style.display=count?'flex':'none';
+  document.getElementById('ccount').textContent=count;
+  document.getElementById('ctotal').textContent=total+' MAD';
+}
+function filterCat(el,c){
+  currentCat=c;
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderMenu();
+}
+function selR(card){document.querySelectorAll('.restau-card').forEach(c=>c.classList.remove('selected'));card.classList.add('selected')}
+function selPay(el){document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
+function confirmSeat(){
+  const v=document.getElementById('sinput').value;
+  if(v){document.getElementById('dloc').textContent='Siège '+v;document.getElementById('gps-display').textContent='Siège '+v+' · GPS confirmé'}
+}
+function renderCart(){
+  const entries=Object.entries(cart).filter(([,q])=>q>0);
+  if(!entries.length){
+    document.getElementById('cart-items-list').innerHTML=`
+      <div style="text-align:center;padding:52px 0 20px;color:var(--text3)">
+        <div style="font-size:60px;margin-bottom:14px">🫕</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text2)">Panier vide</div>
+        <div style="font-size:12px;margin-top:6px">Ajoutez de délicieux plats marocains!</div>
+      </div>`;
+    updateSummary();return;
+  }
+  document.getElementById('cart-items-list').innerHTML=entries.map(([id,qty])=>{
+    const i=MENU.find(x=>x.id==id);
+    return`<div class="cart-item">
+      <div class="cart-item-img">${imgTag(i.img,i.name,'🍽')}</div>
+      <div class="cart-item-body">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-restau">${i.restau}</div>
+        <div class="cart-item-price">${i.price*qty} MAD</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="chgQty(${id},-1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button class="qty-btn" onclick="chgQty(${id},1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateSummary();
+}
+function chgQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();updateBar()}
+function updateSummary(){
+  const sub=Object.entries(cart).reduce((s,[id,q])=>{const i=MENU.find(x=>x.id==id);return s+(i?i.price*q:0)},0);
+  const tva=Math.round(sub*.2),tot=sub+tva;
+  document.getElementById('sub-val').textContent=sub+' MAD';
+  document.getElementById('tva-val').textContent=tva+' MAD';
+  document.getElementById('tot-val').textContent=tot+' MAD';
+  document.getElementById('btn-total').textContent=tot+' MAD';
+}
+function placeOrder(){
+  cart={};updateBar();goTo('tracking');
+  let e=12;const t=setInterval(()=>{e--;document.getElementById('eta').textContent=e;if(e<=0)clearInterval(t)},3000);
+}
+function goTo(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if(name==='cart')renderCart();
+}
+
+// ─── INIT ────────────────────────────────────────────
+renderRestaus();
+renderMenu();
+</script>
+</body>
+</html>
