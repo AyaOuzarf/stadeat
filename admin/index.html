@@ -58,7 +58,22 @@
   --sidebar-bg:#F8F3E8;
   --shadow:0 4px 24px rgba(0,0,0,.08);
 }
+.logo-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
 
+.logo-icon img {
+  width: 190%;
+  height: 200%;
+  object-fit: contain;
+}
 body{font-family:var(--font-body);background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
 
 /* THEME TOGGLE */
@@ -247,13 +262,24 @@ select:focus{outline:none;border-color:var(--saffron)}
 <div class="food-bg"></div>
 
 <!-- SIDEBAR -->
+<<!-- SIDEBAR -->
 <div class="sidebar">
   <div class="sidebar-logo">
     <div class="s-logo-row">
-      <div class="s-logo-icon">🍽</div>
-      <div><div class="s-logo-text">StadEat</div><div class="s-logo-sub">Admin Panel</div></div>
+
+      <div class="app-logo">
+        <div class="logo-icon">
+          <img src="logo22.png" alt="logo">
+        </div>
+        <div>
+          <div class="s-logo-text">StadEat</div>
+          <div class="s-logo-sub">Admin Panel</div>
+        </div>
+      </div>
+
     </div>
   </div>
+
   <div class="sidebar-stripe"></div>
   <div class="sidebar-nav">
     <div class="nav-section-label">Principal</div>
@@ -414,7 +440,7 @@ function toggleTheme(){
 
 // DATA - Moroccan dishes
 const MENU_DATA=[
-  {id:1,name:"Couscous Royal",price:75,emoji:"🫕",cat:"repas",active:true,sales:38,restau:"Dar Tajine"},
+  {id:1,name:"Couscous Royal",price:75,img: "https://exemple.com/images/couscous.jpg",cat:"repas",active:true,sales:38,restau:"Dar Tajine"},
   {id:2,name:"Tajine Poulet",price:65,emoji:"🍲",cat:"repas",active:true,sales:31,restau:"Dar Tajine"},
   {id:3,name:"Tajine Kefta",price:60,emoji:"🥚",cat:"repas",active:true,sales:24,restau:"Dar Tajine"},
   {id:4,name:"Brochette Kefta",price:45,emoji:"🥩",cat:"repas",active:true,sales:28,restau:"Casa Grill"},
